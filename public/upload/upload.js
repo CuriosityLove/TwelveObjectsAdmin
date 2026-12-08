@@ -11,8 +11,11 @@
   const THUMB = /^image\/(jpeg|png|gif|webp)$/;
   const $ = (id) => document.getElementById(id);
 
+  // Who is uploading is kept only for this tab (sessionStorage): it survives a reload, but closing the tab
+  // or window forgets it, so the next person on a shared computer or gallery iPad always starts blank.
   let who = null; // { token, name, email }
-  try { who = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { who = null; }
+  try { localStorage.removeItem(STORE); } catch (e) { /* older versions kept it here */ }
+  try { who = JSON.parse(sessionStorage.getItem(STORE) || "null"); } catch (e) { who = null; }
 
   const fmt = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
   const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
@@ -43,7 +46,29 @@
     $("zone-sub").textContent = on ? "Everything goes into your folder, " + who.name : "Start with your name and email above, then drop away";
     updateDone();
   }
-  function forget() { who = null; localStorage.removeItem(STORE); showReady(); }
+  function forget() { who = null; try { sessionStorage.removeItem(STORE); } catch (e) { /* private mode */ } showReady(); }
+  // Clears everything on screen, so nothing from the last artist is left behind.
+  function startFresh() {
+    stopAll();
+    clearTimeout(bioTimer);
+    forget();
+    groups.clear();
+    queue.length = 0;
+    thumbs = 0;
+    looseCount = 0;
+    $("groups").textContent = "";
+    $("thumbs").textContent = "";
+    $("list").hidden = true;
+    ["name", "email", "bio", "batch-note", "note"].forEach((id) => { $(id).value = ""; });
+    bioSaved = "";
+    $("bio-words").textContent = "Around 150 to 300 words is ideal";
+    $("bio-status").textContent = "";
+    $("thanks").hidden = true;
+    $("finish-form").hidden = false;
+    updateDone();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("name").focus({ preventScroll: true });
+  }
 
   $("who").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -58,7 +83,7 @@
       who = null;
       const j = await call("start", { name, email });
       who = { token: j.token, name: j.name, email, returning: j.returning };
-      localStorage.setItem(STORE, JSON.stringify(who));
+      try { sessionStorage.setItem(STORE, JSON.stringify(who)); } catch (e) { /* private mode: works until reload */ }
       showReady();
     } catch (err) {
       hint.textContent = err.message === "slow_down" ? "Too many tries. Please wait a few minutes." : err.message === "bad_link" ? "This link is not right. Please check the link we sent you." : "Something went wrong. Please try again in a moment.";
@@ -68,10 +93,8 @@
     }
   });
   $("change").addEventListener("click", () => {
-    if (running() && !confirm("Uploads are still running. Stop them and change who you are?")) return;
-    stopAll();
-    forget();
-    $("name").focus();
+    if (running() && !confirm("Uploads are still running. Stop them and start fresh?")) return;
+    startFresh();
   });
 
   // ---------- Step 2: bio ----------
@@ -355,11 +378,11 @@
   function updateDone() {
     const { n } = doneCount();
     $("done").disabled = !(who && (n > 0 || bioSaved || $("note").value.trim()));
-    $("finish-line").textContent = running() ? "Uploads keep going while this page is open. Done for now?" : n ? "All set? Let us know and we will take it from here." : "Uploads keep going while this page is open. Done for now?";
+    $("finish-line").textContent = running() ? "Files are still uploading. Keep this page open, then send." : "All done? Send it all to Yasmine and Anthony.";
   }
   $("note").addEventListener("input", updateDone);
   $("done").addEventListener("click", async () => {
-    if (running() && !confirm("Some files are still uploading. Keep this page open until they finish. Let us know now anyway?")) return;
+    if (running() && !confirm("Some files are still uploading. Keep this page open until they finish. Send now anyway?")) return;
     const { n, b } = doneCount();
     $("done").disabled = true;
     try {
@@ -378,6 +401,7 @@
       $("done").disabled = false;
     }
   });
+  $("fresh").addEventListener("click", startFresh);
   $("more").addEventListener("click", () => { $("thanks").hidden = true; $("finish-form").hidden = false; $("zone").scrollIntoView({ behavior: "smooth", block: "center" }); });
 
   showReady();

@@ -51,7 +51,7 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>
         <div><div class="ok-label" id="ready-label">Your folder is ready</div><div class="ready-name" id="ready-name"></div></div>
       </div>
-      <button type="button" class="link" id="change">Not you? Change</button>
+      <button type="button" class="link" id="change">Not you? Start fresh</button>
     </div>
   </div>
 </section>
@@ -117,15 +117,15 @@
   <div class="split end" id="finish-form">
     <label><span>A note for Yasmine and Anthony <span class="muted">(optional)</span></span><textarea id="note" rows="3" placeholder="Anything we should know"></textarea></label>
     <div class="finish-right">
-      <p class="finish-line" id="finish-line">Uploads keep going while this page is open. Done for now?</p>
-      <button type="button" class="btn dark big" id="done" disabled>Let Twelve Objects know</button>
+      <p class="finish-line" id="finish-line">All done? Send it all to Yasmine and Anthony.</p>
+      <button type="button" class="btn dark big" id="done" disabled>Send to Twelve Objects</button>
     </div>
   </div>
   <div class="thanks" id="thanks" hidden>
     <div class="ok-label" id="thanks-count">Received</div>
     <p class="thanks-title">Thank you, <span id="thanks-name"></span>. <em>Every object begins with its maker.</em></p>
     <p id="thanks-text">Yasmine and Anthony have been told your files are in. Whenever new work leaves the studio, come back to this same link and use the same email to add more.</p>
-    <button type="button" class="btn" id="more">Add more files</button>
+    <div class="thanks-actions"><button type="button" class="btn" id="more">Add more files</button><button type="button" class="link" id="fresh">Start fresh for someone else</button></div>
   </div>
 </section>
 
