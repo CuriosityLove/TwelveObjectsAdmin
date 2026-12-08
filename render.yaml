@@ -17,6 +17,7 @@ services:
     healthCheckPath: /healthz
     domains:
       - admin.twelveobjects.com
+      - upload.twelveobjects.com
     envVars:
       - key: NODE_ENV
         value: production
@@ -36,3 +37,6 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Artist upload page: served alone on this address. Drive and the access word are set in the admin at /connect-drive.
+      - key: UPLOAD_HOST
+        value: upload.twelveobjects.com
