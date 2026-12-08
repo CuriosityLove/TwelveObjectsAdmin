@@ -44,7 +44,9 @@ One shared link for every artist: **https://upload.twelveobjects.com/ACCESS-WORD
 3. On the same page, type an access word and save. The page shows the link to send artists.
 4. Where twelveobjects.com's DNS is managed, add a **CNAME**: name `upload`, value `twelve-objects-admin.onrender.com`. If Render's Settings > Custom Domains does not list `upload.twelveobjects.com` after the next deploy, add it there. Until then the link also works as admin.twelveobjects.com/upload/ACCESS-WORD.
 
-Optional settings in Render: `UPLOAD_NOTIFY_EMAIL` (who hears about finished uploads; default the connected account, several allowed with commas), `UPLOAD_EMAIL_ARTIST=false` (no thank-you email to artists), `UPLOAD_DAILY_GB`.
+The **Team** box on /connect-drive (default ys@twelveobjects.com) lists who also gets the "files received" email and edit access to Twelve Objects Uploads; the folder is shared with anyone new on the team automatically.
+
+Optional settings in Render: `UPLOAD_NOTIFY_EMAIL` (replaces the connected account as the main recipient), `UPLOAD_EMAIL_ARTIST=false` (no thank-you email to artists), `UPLOAD_DAILY_GB`.
 
 ## Local development
 

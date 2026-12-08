@@ -29,12 +29,13 @@ function fakeDrive() {
   return {
     calls,
     async folder(parent, name) { calls.root = [parent, name]; return "root1"; },
+    async share(id, email) { (calls.shared = calls.shared || []).push([id, email]); },
+    async sendMail(m) { (calls.mail = calls.mail || []).push(m); return true; },
     async newFolder(parent, name) { calls.folders.push([parent, name]); return "f" + ++n; },
     async folderPath(root, parts) { return parts.length ? root + "/" + parts.join("/") : root; },
     async openUpload(o) { calls.uploads.push(o); return "https://www.googleapis.com/upload/drive/v3/files?upload_id=x" + ++n; },
     async writeDoc(parent, name, text) { calls.docs[parent + "/" + name] = text; return "d"; },
     async readDoc(parent, name) { return calls.docs[parent + "/" + name] || ""; },
-    async sendMail() { return true; },
     folderLink: (id) => "https://drive.google.com/drive/folders/" + id,
   };
 }
@@ -183,5 +184,20 @@ test("the access word and Drive connection are set from the admin page", async (
     const page = await (await fetch(s.base + "/connect-drive")).text();
     assert.match(page, /https:\/\/upload\.example\.com\/Beverly-Hills/);
     assert.strictEqual((await fetch(s.base + "/connect-drive/word", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: "https://evil.example" }, body: "word=hijack1" })).status, 403);
+  } finally { s.close(); }
+});
+
+test("Yasmine hears about uploads and gets the main folder, once", async () => {
+  const s = await serve();
+  try {
+    await s.up.connect.save({ email: "am@twelveobjects.com", refreshToken: "rt" });
+    const { token } = await (await s.post("start", { name: "Sasha Court", email: "sasha@example.com" })).json();
+    await s.post("start", { name: "Nicholas Lees", email: "nick@example.co.uk" });
+    assert.deepStrictEqual(s.drive.calls.shared, [["root1", "ys@twelveobjects.com"]]);
+    await s.post("done", { token, files: 3, bytes: 1e6 });
+    assert.strictEqual(s.drive.calls.mail[0].to, "am@twelveobjects.com, ys@twelveobjects.com");
+    const r = await fetch(s.base + "/connect-drive/team", { method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "team=" + encodeURIComponent("ys@twelveobjects.com, studio@twelveobjects.com, not-an-email") });
+    assert.match(r.headers.get("location"), /team=1/);
+    assert.deepStrictEqual(s.drive.calls.shared.map((x) => x[1]), ["ys@twelveobjects.com", "studio@twelveobjects.com"]);
   } finally { s.close(); }
 });
