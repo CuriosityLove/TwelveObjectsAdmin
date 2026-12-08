@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Send us your work · Twelve Objects</title>
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="/upload-files/upload.css">
+<script src="/upload-files/upload.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 17.2 545.4 154.2" role="img" aria-label="XIIO"><polygon points=".45 163.69 65.86 96.03 0 27.93 6.3 21.18 72.38 89.52 142.43 17.21 148.73 23.95 78.67 96.03 144.31 163.69 138.01 170.43 72.38 102.78 6.74 170.43 .45 163.69"/><rect x="217.99" y="19.76" width="9.45" height="149.1"/><rect x="308.59" y="19.76" width="9.46" height="149.1"/><path d="M467.54,171.42c-43.92,0-78.39-34.27-78.39-77.01s34.47-77.21,78.39-77.21,77.8,32.7,77.8,77.8c0,42.55-35.25,76.43-77.8,76.43M467.54,26.06c-38.21,0-68.54,28.56-68.54,67.56,0,36.83,29.74,69.13,67.17,69.13,39.39,0,69.33-29.35,69.33-67.96s-30.73-68.74-67.95-68.74"/></svg>
+    <span class="wordmark">Twelve Objects</span>
+  </div>
+  <div class="eyebrow">Artist Upload</div>
+</header>
+
+<section class="hero split">
+  <div>
+    <div class="eyebrow">For the artists of Twelve Objects</div>
+    <h1>Send us your work. <em>All of it.</em></h1>
+  </div>
+  <div class="hero-text">
+    <p class="lead">Whole folders, hundreds of photos, long videos, documents. Drop it all in, any size, any mix, no sorting needed. It comes straight to us.</p>
+    <p class="muted">Tell us who you are, then drop your files. It works from your phone too, straight from your camera roll, and you can come back anytime to add more.</p>
+  </div>
+</section>
+
+<section class="step split" id="step-name">
+  <div class="intro">
+    <div class="num-title"><span class="num">01</span><h2>Who you are</h2></div>
+    <p>We make a private folder just for you. Next time, use the same email and new files join the same folder.</p>
+  </div>
+  <div>
+    <form id="who" class="fields" novalidate>
+      <label>Your name or studio name<input id="name" name="name" type="text" autocomplete="name" placeholder="As it should appear in credits" required></label>
+      <label>Email<input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@studio.com" required></label>
+      <button class="btn dark" type="submit" id="start">Start uploading</button>
+      <span class="hint" id="who-hint" role="status"></span>
+    </form>
+    <div id="ready" class="ready" hidden>
+      <div class="ready-left">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>
+        <div><div class="ok-label" id="ready-label">Your folder is ready</div><div class="ready-name" id="ready-name"></div></div>
+      </div>
+      <button type="button" class="link" id="change">Not you? Change</button>
+    </div>
+  </div>
+</section>
+
+<section class="step split locked" id="step-bio">
+  <div class="intro">
+    <div class="num-title"><span class="num">02</span><h2>Your story</h2></div>
+    <p>Tell us about yourself and your practice, in your own words. A few sentences is plenty. It saves as you type.</p>
+    <p class="muted small">Already have a bio, CV, or statement as a file? Just drop it below with everything else.</p>
+  </div>
+  <div class="bio">
+    <label>Bio or artist statement<textarea id="bio" rows="8" placeholder="Where you are based, how you came to your material, what drives the work..." disabled></textarea></label>
+    <div class="bio-meta"><span id="bio-words">Around 150 to 300 words is ideal</span><span class="ok" id="bio-status" role="status"></span></div>
+  </div>
+</section>
+
+<section class="step locked" id="step-drop">
+  <div class="num-title"><span class="num">03</span><h2>Drop everything here</h2></div>
+  <label class="batch"><span>What is in this batch? <span class="muted">(optional)</span></span><input id="batch-note" type="text" maxlength="300" placeholder="For example: photos of Tether, studio shoot in March" disabled></label>
+  <div class="zone" id="zone">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>
+    <div class="zone-title">Drag whole folders or hundreds of files</div>
+    <div class="zone-sub" id="zone-sub">Start with your name and email above, then drop away</div>
+    <div class="zone-buttons">
+      <label class="btn dark pick" id="pick-folder-wrap">Choose a folder<input type="file" id="pick-folder" multiple webkitdirectory disabled></label>
+      <label class="btn pick">Choose files<input type="file" id="pick-files" multiple disabled></label>
+    </div>
+  </div>
+  <div class="facts">
+    <div>Any file type: photos, RAW, video, PDF, Word, spreadsheets</div>
+    <div>No size limit, so send full-resolution files</div>
+    <div>Folders keep their names and structure</div>
+    <div>Pauses and resumes if your connection drops</div>
+    <div>On a phone, pick straight from your camera roll</div>
+  </div>
+  <div id="list" class="list" hidden>
+    <div class="total">
+      <span class="total-label" id="total-label"></span>
+      <span class="total-status" id="total-status" role="status"></span>
+      <div class="bar thick"><div id="total-bar"></div></div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div id="groups"></div>
+  </div>
+</section>
+
+<section class="step split">
+  <div class="intro">
+    <div class="num-title"><span class="num">04</span><h2>What we are hoping for</h2></div>
+    <p>A guide, not a checklist. Send what you have, name folders however you like, and we will organise everything on our end. Please never upload bank details. We collect those by phone.</p>
+  </div>
+  <div class="guide">
+    <div><h3>About you</h3><p>Short and full bio, artist statement, CV.</p></div>
+    <div><h3>Photographs</h3><p>Portraits, studio, process, and each work with details. Full resolution, with credits.</p></div>
+    <div><h3>Video</h3><p>Hands at work, a walk around a piece, studio films. Phone clips are perfect.</p></div>
+    <div><h3>Work details</h3><p>Title, year, materials, size, weight, edition, price, and a line on each story.</p></div>
+    <div><h3>Care and shipping</h3><p>Handling and install notes, packed sizes, studio address and pickup times.</p></div>
+    <div><h3>Documents</h3><p>W-9 or W-8BEN, certificates of authenticity, press.</p></div>
+  </div>
+</section>
+
+<section class="finish" id="finish">
+  <div class="split end" id="finish-form">
+    <label><span>A note for Yasmine and Anthony <span class="muted">(optional)</span></span><textarea id="note" rows="3" placeholder="Anything we should know"></textarea></label>
+    <div class="finish-right">
+      <p class="finish-line" id="finish-line">Uploads keep going while this page is open. Done for now?</p>
+      <button type="button" class="btn dark big" id="done" disabled>Let Twelve Objects know</button>
+    </div>
+  </div>
+  <div class="thanks" id="thanks" hidden>
+    <div class="ok-label" id="thanks-count">Received</div>
+    <p class="thanks-title">Thank you, <span id="thanks-name"></span>. <em>Every object begins with its maker.</em></p>
+    <p id="thanks-text">Yasmine and Anthony have been told your files are in. Whenever new work leaves the studio, come back to this same link and use the same email to add more.</p>
+    <button type="button" class="btn" id="more">Add more files</button>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wordmark">Twelve Objects</div>
+  <div>8906 W Olympic Blvd<br>Beverly Hills, CA 90211</div>
+  <div><a href="mailto:cs@twelveobjects.com">cs@twelveobjects.com</a><br>424.279.5683</div>
+  <div><a href="https://twelveobjects.com">twelveobjects.com</a><br>@twelveobjects</div>
+</footer>
+
+</div>
+</body>
+</html>

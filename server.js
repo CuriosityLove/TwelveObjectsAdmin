@@ -4,6 +4,7 @@ const fs = require("fs");
 const express = require("express");
 const db = require("./lib/db");
 const auth = require("./lib/auth");
+const upload = require("./lib/upload");
 
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
@@ -35,6 +36,10 @@ async function main() {
   });
 
   const pub = path.join(__dirname, "public");
+  // The artist upload page is public (behind its link's access word), so it comes before sign-in.
+  // On its own address (UPLOAD_HOST) it is the only thing served.
+  upload.mount(app, { pool });
+
   // Render restarts the app if this fails, so it checks the database too.
   app.get("/healthz", async (req, res) => {
     try { await pool.query("select 1"); res.send("ok"); } catch (e) { res.status(503).send("database unavailable"); }
