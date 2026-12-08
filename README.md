@@ -28,7 +28,7 @@ On a phone, open the site, then tap Share and Add to Home Screen (iPhone) or Ins
 
 ## Artist upload page
 
-One shared link for every artist: **https://upload.twelveobjects.com/ACCESS-WORD**. An artist types their name and email, which makes their own folder in Google Drive, writes a bio that saves as they type, and drops whole folders or any number of files of any size. Files go from the artist's browser straight to Drive in 16 MB pieces, so a big video picks up where it left off after a dropped connection. When they press "Let Twelve Objects know", you get an email with a link to their folder, and (if `UPLOAD_EMAIL_ARTIST` is on) they get a thank-you with the link back.
+One shared link for every artist: **https://upload.twelveobjects.com/ACCESS-WORD**. An artist types their name and email, which makes their own folder inside **Twelve Objects Uploads** in Google Drive, writes a bio that saves as they type, and drops whole folders or any number of files of any size. Files go from the artist's browser straight to Drive in 16 MB pieces, so a big video picks up where it left off after a dropped connection. When they press "Let Twelve Objects know", you get an email with a link to their folder, and (if `UPLOAD_EMAIL_ARTIST` is on) they get a thank-you with the link back.
 
 - Returning artists are matched by **email**, so a typo in their name never makes a second folder.
 - Each artist folder holds their files (folder structure kept), plus Google Docs: *Artist details*, *Bio and statement*, *Upload notes* (one line per batch, e.g. "Dec 8, 2026 · 148 files: photos of Tether") and *Notes from the artist*.
@@ -43,14 +43,13 @@ One shared link for every artist: **https://upload.twelveobjects.com/ACCESS-WORD
 3. **Google Admin** (admin.google.com) > Security > Access and data control > API controls > Manage Domain Wide Delegation > Add new. Client ID from step 2, scopes:
    `https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/gmail.send`
    This lets the app save files into am@twelveobjects.com's Drive and send the notification emails from that address.
-4. **Drive**, signed in as am@twelveobjects.com: create a folder called `Artist Uploads`. Open it and copy the ID from the address bar (the part after `/folders/`).
+4. **Drive**: nothing to do. The first upload creates a main folder called **Twelve Objects Uploads** in am@twelveobjects.com's My Drive, with one folder per artist inside it. (To use a different existing folder, for example in a shared drive, set `UPLOAD_DRIVE_FOLDER_ID` to the ID after `/folders/` in its address.)
 5. **Render** > twelve-objects-admin > Environment, add:
    - `GOOGLE_SERVICE_ACCOUNT_JSON`: paste the whole key file from step 2
-   - `UPLOAD_DRIVE_FOLDER_ID`: the ID from step 4
    - `UPLOAD_LINK_KEY`: the access word in the link, e.g. `olympic` (letters only, not case sensitive)
    - `UPLOAD_HOST` = `upload.twelveobjects.com`, `GOOGLE_ACT_AS` = `am@twelveobjects.com`, `UPLOAD_NOTIFY_EMAIL` = `am@twelveobjects.com` (several allowed, comma separated), `UPLOAD_EMAIL_ARTIST` = `true`
 6. **Domain**: Render > Settings > Custom Domains > add `upload.twelveobjects.com`. Where the DNS is managed, add a **CNAME**: name `upload`, value `twelve-objects-admin.onrender.com`.
-7. Open https://upload.twelveobjects.com/ACCESS-WORD, upload a test file, and check it lands in Artist Uploads.
+7. Open https://upload.twelveobjects.com/ACCESS-WORD, upload a test file, and check it lands in Twelve Objects Uploads.
 
 To change the access word later, change `UPLOAD_LINK_KEY`; the old link stops working.
 

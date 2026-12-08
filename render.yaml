@@ -46,8 +46,6 @@ services:
         sync: false
       - key: GOOGLE_ACT_AS
         value: am@twelveobjects.com
-      - key: UPLOAD_DRIVE_FOLDER_ID
-        sync: false
       - key: UPLOAD_NOTIFY_EMAIL
         value: am@twelveobjects.com
       - key: UPLOAD_EMAIL_ARTIST

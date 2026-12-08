@@ -28,6 +28,7 @@ function fakeDrive() {
   let n = 0;
   return {
     calls,
+    async folder(parent, name) { calls.root = [parent, name]; return "root1"; },
     async newFolder(parent, name) { calls.folders.push([parent, name]); return "f" + ++n; },
     async folderPath(root, parts) { return parts.length ? root + "/" + parts.join("/") : root; },
     async openUpload(o) { calls.uploads.push(o); return "https://www.googleapis.com/upload/drive/v3/files?upload_id=x" + ++n; },
@@ -119,6 +120,8 @@ test("a returning artist is found by email, not by name", async () => {
     assert.strictEqual(b.returning, true);
     assert.strictEqual(b.name, "Caroline Blackburn");
     assert.strictEqual(s.drive.calls.folders.length, 1);
+    assert.deepStrictEqual(s.drive.calls.folders[0], ["root1", "Caroline Blackburn"]);
+    assert.deepStrictEqual(s.drive.calls.root, ["root", "Twelve Objects Uploads"]);
     assert.match(s.drive.calls.docs["f1/Artist details"], /c@studio\.com/);
   } finally { s.close(); }
 });
