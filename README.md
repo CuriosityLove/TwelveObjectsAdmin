@@ -28,7 +28,7 @@ On a phone, open the site, then tap Share and Add to Home Screen (iPhone) or Ins
 
 ## Artist upload page
 
-One shared link for every artist: **https://upload.twelveobjects.com/ACCESS-WORD**. An artist types their name and email, which makes their own folder inside **Twelve Objects Uploads** in Google Drive, writes a bio that saves as they type, and drops whole folders or any number of files of any size. Files go from the artist's browser straight to Drive in 16 MB pieces, so a big video picks up where it left off after a dropped connection. When they press "Let Twelve Objects know", you get an email with a link to their folder, and (if `UPLOAD_EMAIL_ARTIST` is on) they get a thank-you with the link back.
+One shared link for every artist: **https://upload.twelveobjects.com/ACCESS-WORD**. An artist types their name and email, which makes their own folder inside **Twelve Objects Uploads** in Google Drive, writes a bio that saves as they type, and drops whole folders or any number of files of any size. Files go from the artist's browser straight to Drive in 16 MB pieces, so a big video picks up where it left off after a dropped connection. When they press "Send to Twelve Objects", you get an email with a link to their folder, and (if `UPLOAD_EMAIL_ARTIST` is on) they get a thank-you with the link back.
 
 - Returning artists are matched by **email**, so a typo in their name never makes a second folder.
 - Each artist folder holds their files (folder structure kept), plus Google Docs: *Artist details*, *Bio and statement*, *Upload notes* (one line per batch, e.g. "Dec 8, 2026 · 148 files: photos of Tether") and *Notes from the artist*.
