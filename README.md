@@ -34,24 +34,17 @@ One shared link for every artist: **https://upload.twelveobjects.com/ACCESS-WORD
 - Each artist folder holds their files (folder structure kept), plus Google Docs: *Artist details*, *Bio and statement*, *Upload notes* (one line per batch, e.g. "Dec 8, 2026 · 148 files: photos of Tether") and *Notes from the artist*.
 - On upload.twelveobjects.com only the upload page exists; the admin is never reachable there. The page also works at admin.twelveobjects.com/upload/ACCESS-WORD.
 - Guard rails: the access word, a signed folder pass for each artist, request limits per visitor, and `UPLOAD_DAILY_GB` (default 250 GB) per artist per day.
-- Code: `lib/upload.js` (routes), `lib/google.js` (Drive and Gmail with a service account, no extra packages), `public/upload/` (the page).
+- Google access: the account connected at **admin.twelveobjects.com/connect-drive** (its refresh token is kept in the database). It asks only for `drive.file` (files and folders this app makes) and `gmail.send`, using the same Google sign-in client as the admin, so there is no service account or key file.
+- Code: `lib/upload.js` (routes and the setup page), `lib/google.js` (Drive and Gmail, no extra packages), `lib/auth.js` (the Connect Google Drive sign-in), `public/upload/` (the page).
 
 ### Setting it up (once)
 
-1. **Google Cloud** (the project that holds the sign-in client): APIs & Services > Library, enable **Google Drive API** and **Gmail API**.
-2. IAM & Admin > Service accounts > Create, named `artist-uploads`. Open it, Keys > Add key > JSON. Keep the downloaded file safe. Note its **Client ID** (a long number on the Details tab).
-3. **Google Admin** (admin.google.com) > Security > Access and data control > API controls > Manage Domain Wide Delegation > Add new. Client ID from step 2, scopes:
-   `https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/gmail.send`
-   This lets the app save files into am@twelveobjects.com's Drive and send the notification emails from that address.
-4. **Drive**: nothing to do. The first upload creates a main folder called **Twelve Objects Uploads** in am@twelveobjects.com's My Drive, with one folder per artist inside it. (To use a different existing folder, for example in a shared drive, set `UPLOAD_DRIVE_FOLDER_ID` to the ID after `/folders/` in its address.)
-5. **Render** > twelve-objects-admin > Environment, add:
-   - `GOOGLE_SERVICE_ACCOUNT_JSON`: paste the whole key file from step 2
-   - `UPLOAD_LINK_KEY`: the access word in the link, e.g. `olympic` (letters only, not case sensitive)
-   - `UPLOAD_HOST` = `upload.twelveobjects.com`, `GOOGLE_ACT_AS` = `am@twelveobjects.com`, `UPLOAD_NOTIFY_EMAIL` = `am@twelveobjects.com` (several allowed, comma separated), `UPLOAD_EMAIL_ARTIST` = `true`
-6. **Domain**: Render > Settings > Custom Domains > add `upload.twelveobjects.com`. Where the DNS is managed, add a **CNAME**: name `upload`, value `twelve-objects-admin.onrender.com`.
-7. Open https://upload.twelveobjects.com/ACCESS-WORD, upload a test file, and check it lands in Twelve Objects Uploads.
+1. In Google Cloud, in the project that holds the sign-in client, click **Enable** on the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) and the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com).
+2. Open **admin.twelveobjects.com/connect-drive**, click **Connect Google Drive**, sign in as am@twelveobjects.com and allow access.
+3. On the same page, type an access word and save. The page shows the link to send artists.
+4. Where twelveobjects.com's DNS is managed, add a **CNAME**: name `upload`, value `twelve-objects-admin.onrender.com`. If Render's Settings > Custom Domains does not list `upload.twelveobjects.com` after the next deploy, add it there. Until then the link also works as admin.twelveobjects.com/upload/ACCESS-WORD.
 
-To change the access word later, change `UPLOAD_LINK_KEY`; the old link stops working.
+Optional settings in Render: `UPLOAD_NOTIFY_EMAIL` (who hears about finished uploads; default the connected account, several allowed with commas), `UPLOAD_EMAIL_ARTIST=false` (no thank-you email to artists), `UPLOAD_DAILY_GB`.
 
 ## Local development
 

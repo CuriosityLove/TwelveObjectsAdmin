@@ -37,16 +37,6 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
-      # Artist upload page (see README, "Artist upload page")
+      # Artist upload page: served alone on this address. Drive and the access word are set in the admin at /connect-drive.
       - key: UPLOAD_HOST
         value: upload.twelveobjects.com
-      - key: UPLOAD_LINK_KEY
-        sync: false
-      - key: GOOGLE_SERVICE_ACCOUNT_JSON
-        sync: false
-      - key: GOOGLE_ACT_AS
-        value: am@twelveobjects.com
-      - key: UPLOAD_NOTIFY_EMAIL
-        value: am@twelveobjects.com
-      - key: UPLOAD_EMAIL_ARTIST
-        value: "true"

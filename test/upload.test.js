@@ -44,13 +44,14 @@ async function serve(env = {}) {
   app.set("trust proxy", 1);
   const drive = fakeDrive();
   const pool = fakePool();
-  upload.mount(app, { pool, client: drive, env: { UPLOAD_LINK_KEY: "Olympic", SESSION_SECRET: "s".repeat(40), APP_URL: "https://admin.example.com", UPLOAD_HOST: "upload.example.com", ...env } });
+  const up = upload.mount(app, { pool, client: drive, env: { UPLOAD_LINK_KEY: "Olympic", SESSION_SECRET: "s".repeat(40), APP_URL: "https://admin.example.com", UPLOAD_HOST: "upload.example.com", ...env } });
+  up.admin(app);
   app.get("/secret", (req, res) => res.send("admin only"));
   app.use((err, req, res, next) => res.status(500).json({ error: err.message }));
   const server = await new Promise((r) => { const s = app.listen(0, () => r(s)); });
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = (path, body, headers = {}) => fetch(base + "/api/upload/" + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "twelve-objects", ...headers }, body: JSON.stringify({ key: "olympic", ...body }) });
-  return { base, drive, pool, post, close: () => server.close() };
+  return { base, drive, pool, post, up, close: () => server.close() };
 }
 
 test("names and folder paths are made safe", () => {
@@ -80,15 +81,23 @@ test("limits stop a flood", () => {
   assert.ok(lim("b", 10));
 });
 
-test("service account token request is a signed JWT", () => {
-  const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const account = { client_email: "up@x.iam.gserviceaccount.com", private_key: privateKey.export({ type: "pkcs8", format: "pem" }) };
-  const parts = google.jwt(account, "scope", "am@twelveobjects.com", 1000).split(".");
-  const claims = JSON.parse(Buffer.from(parts[1], "base64url"));
-  assert.deepStrictEqual([claims.iss, claims.sub, claims.exp], [account.client_email, "am@twelveobjects.com", 4600]);
-  const pub = crypto.createPublicKey(privateKey);
-  assert.ok(crypto.createVerify("RSA-SHA256").update(parts[0] + "." + parts[1]).verify(pub, parts[2], "base64url"));
-  assert.strictEqual(google.config({ GOOGLE_SERVICE_ACCOUNT_JSON: Buffer.from(JSON.stringify(account)).toString("base64") }).account.client_email, account.client_email);
+test("the connected Google account's refresh token is swapped for access, and a revoked one reads as not connected", async () => {
+  const seen = [];
+  let revoked = false;
+  const fakeFetch = async (url, opts) => {
+    seen.push([url, String(opts.body || "")]);
+    if (url.includes("oauth2")) return { status: 200, json: async () => (revoked ? { error: "invalid_grant" } : { access_token: "at1", expires_in: 3600 }) };
+    return { ok: true, status: 200, json: async () => ({ files: [{ id: "x" }] }), text: async () => "" };
+  };
+  let link = { refreshToken: "rt1", email: "am@twelveobjects.com" };
+  const c = google.makeClient({ clientId: "cid", clientSecret: "sec", getLink: async () => link }, fakeFetch);
+  assert.strictEqual(await c.folder("root", "Twelve Objects Uploads"), "x");
+  assert.match(seen[0][1], /grant_type=refresh_token&refresh_token=rt1/);
+  link = { refreshToken: "rt2", email: "am@twelveobjects.com" };
+  revoked = true;
+  await assert.rejects(c.folder("root", "Other"), (e) => e.code === "not_connected");
+  link = null;
+  await assert.rejects(c.folder("root", "Other2"), (e) => e.code === "not_connected");
 });
 
 test("the page needs the right link, and the upload address shows nothing else", async () => {
@@ -157,6 +166,22 @@ test("bio, batch notes and the note on finishing land in the folder", async () =
     assert.strictEqual(notes.length, 2);
     assert.match(notes[0], /12 files: photos of Torsion$/);
     assert.match(s.drive.calls.docs["f1/Notes from the artist"], /More next week/);
-    assert.strictEqual(done.emailed, false); // thanking the artist by email is off unless turned on
+    assert.strictEqual(done.emailed, true);
+  } finally { s.close(); }
+});
+
+test("the access word and Drive connection are set from the admin page", async () => {
+  const s = await serve();
+  try {
+    await s.up.connect.save({ email: "am@twelveobjects.com", refreshToken: "rt" });
+    assert.deepStrictEqual(s.pool.rows.get("uploads/_settings").link.email, "am@twelveobjects.com");
+    const form = (word) => fetch(s.base + "/connect-drive/word", { method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "word=" + word });
+    assert.match((await form("no")).headers.get("location"), /bad=1/);
+    assert.match((await form("Beverly-Hills")).headers.get("location"), /saved=1/);
+    assert.strictEqual((await fetch(s.base + "/upload/olympic")).status, 404);
+    assert.strictEqual((await fetch(s.base + "/upload/beverly-hills")).status, 200);
+    const page = await (await fetch(s.base + "/connect-drive")).text();
+    assert.match(page, /https:\/\/upload\.example\.com\/Beverly-Hills/);
+    assert.strictEqual((await fetch(s.base + "/connect-drive/word", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: "https://evil.example" }, body: "word=hijack1" })).status, 403);
   } finally { s.close(); }
 });
